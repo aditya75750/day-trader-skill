@@ -1,4 +1,4 @@
-# Trading Analysis System — Project Roadmap
+# Trading Analysis System - Project Roadmap
 
 ## Goal
 
