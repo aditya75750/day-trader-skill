@@ -1,4 +1,4 @@
-# Trading Analysis System — Project Roadmap
+# Trading Analysis System - Project Roadmap
 
 ## Goal
 
@@ -16,39 +16,39 @@ These assumptions should not be reused unchanged for crypto or Indian markets. E
 
 ## Proposed phases
 
-### Phase 1 — Repository audit and architecture
+### Phase 1 - Repository audit and architecture
 - Inventory all 11 existing skills, their inputs, outputs, dependencies, and market assumptions.
 - Identify shared utilities versus US-specific logic.
 - Preserve the original skills and add market-specific modules rather than making destructive replacements.
 - Document setup instructions and supported data sources.
 
-### Phase 2 — Cryptocurrency research support
+### Phase 2 - Cryptocurrency research support
 - Add exchange-agnostic market-data interfaces, starting with public/read-only endpoints.
 - Support OHLCV candles, order-book snapshots where available, trading pairs, and exchange metadata.
 - Add configurable timeframes and indicators such as moving averages, RSI, MACD, ATR, and volume analysis.
 - Account for 24/7 markets, exchange-specific symbols, fees, slippage, and liquidity.
 - Do not store exchange secrets or request trading permissions for the initial version.
 
-### Phase 3 — India equity research support
+### Phase 3 - India equity research support
 - Add NSE/BSE symbol and instrument mapping.
 - Model Indian market sessions, holidays, corporate actions, and exchange-specific data limitations.
 - Select a compliant market-data provider before implementation; do not assume unrestricted exchange data access.
 - Add India-specific watchlists, sector grouping, and market news sources.
 - Keep NSE and BSE instruments distinct where their identifiers or liquidity differ.
 
-### Phase 4 — Analysis and risk engine
+### Phase 4 - Analysis and risk engine
 - Standardize analysis output: instrument, timeframe, trend, supporting evidence, invalidation level, risk/reward, and data timestamp.
 - Add position-sizing examples and configurable risk limits.
 - Clearly label signals as research observations, not guaranteed predictions.
 - Include data-quality checks and stale-data warnings.
 
-### Phase 5 — Backtesting and paper trading
+### Phase 5 - Backtesting and paper trading
 - Build historical-data validation and repeatable backtests.
 - Include fees, slippage, spreads, liquidity constraints, and survivorship/look-ahead-bias checks.
 - Paper trade before considering any live execution.
 - Compare results against simple baselines and report drawdown, win rate, expectancy, and risk-adjusted performance.
 
-### Phase 6 — Mobile-friendly dashboard
+### Phase 6 - Mobile-friendly dashboard
 - Create watchlists for crypto and NSE/BSE instruments.
 - Show charts, indicators, analysis summaries, alerts, and paper-trading results.
 - Display data source and last-updated time.

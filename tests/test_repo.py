@@ -26,7 +26,7 @@ def frontmatter(path):
 
 def every_text_file():
     for base, dirs, files in os.walk(ROOT):
-        dirs[:] = [d for d in dirs if d not in (".git", "__pycache__")]
+        dirs[:] = [d for d in dirs if d not in (".git", "__pycache__", ".venv", "venv")]
         for f in files:
             if f.endswith((".md", ".py", ".json", ".csv", ".txt", ".xml")) or f == "LICENSE":
                 yield os.path.join(base, f)
@@ -39,8 +39,14 @@ class Repo(unittest.TestCase):
         self.assertEqual(found, sorted(SKILLS))
 
     def test_root_matches_the_reel(self):
-        root = sorted(d for d in os.listdir(ROOT) if not d.startswith(".git"))
-        self.assertEqual(root, sorted([".claude-plugin", "LICENSE", "README.md", "tests"] + SKILLS))
+        # Keep the original published skill-pack files, while allowing the
+        # documented market-data extension and local developer configuration.
+        root = {d for d in os.listdir(ROOT) if not d.startswith(".git") and d != ".venv"}
+        required = set([".claude-plugin", "LICENSE", "README.md", "tests"] + SKILLS)
+        allowed_additions = {".gitignore", ".github", "PROJECT_ROADMAP.md", "market_data"}
+        self.assertTrue(required.issubset(root), "missing original root entries: %r" % sorted(required - root))
+        self.assertLessEqual(root - required, allowed_additions,
+                             "unexpected root entries: %r" % sorted((root - required) - allowed_additions))
 
     def test_frontmatter_name_and_description(self):
         for s in SKILLS:

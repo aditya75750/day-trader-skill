@@ -350,7 +350,14 @@ class Network(unittest.TestCase):
 
     def test_still_busy_is_one_plain_error(self):
         self.answers(429, 429, 429, 429)
-        code, out, err = run(["check", "TSLA", "--now", "2026-10-19 10:15"])
+        # The fixture is for 2026-10-19. Freeze the real clock to that same
+        # date so this test remains independent of when the suite is run.
+        original_utc_now = entry.utc_now
+        entry.utc_now = lambda: entry.eastern_to_utc(DT(2026, 10, 19, 10, 15))
+        try:
+            code, out, err = run(["check", "TSLA", "--now", "2026-10-19 10:15"])
+        finally:
+            entry.utc_now = original_utc_now
         self.assertEqual(code, 1)
         self.assertIn("HTTP 429", err)
         self.assertNotIn("Traceback", err)
