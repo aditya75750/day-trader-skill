@@ -1,0 +1,32 @@
+name: Package project ZIP
+
+on:
+  push:
+    branches:
+      - feature/analysis-risk-engine
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Create source ZIP
+        run: |
+          zip -r day-trader-skill-final.zip . \
+            -x ".git/*" "*/.git/*" ".venv/*" "*/.venv/*" \
+               "__pycache__/*" "*/__pycache__/*" ".env" ".env.*"
+
+      - name: Upload ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: day-trader-skill-final
+          path: day-trader-skill-final.zip
+          if-no-files-found: error
+          retention-days: 7
