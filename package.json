@@ -1,0 +1,8 @@
+{
+  "name": "astratrade-terminal",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test", "dev": "netlify dev" },
+  "devDependencies": { "netlify-cli": "^23.0.0" }
+}
