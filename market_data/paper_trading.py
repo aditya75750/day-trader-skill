@@ -31,6 +31,7 @@ class PaperBroker:
             raise ValueError("fee_rate must be finite and in [0, 1)")
         self.quantity = 0.0
         self.average_entry = 0.0
+        self._active_entry_fee = 0.0
         self.realized_pnl = 0.0
         self.fees_paid = 0.0
         self.ledger: list[dict[str, Any]] = []
@@ -47,6 +48,7 @@ class PaperBroker:
         self.cash -= total
         self.quantity = qty
         self.average_entry = price
+        self._active_entry_fee = fee
         self.fees_paid += fee
         trade = {"side": "buy", "quantity": qty, "fill_price": price,
                  "fee": fee, "timestamp": timestamp}
@@ -61,14 +63,14 @@ class PaperBroker:
         fee = qty * price * self.fee_rate
         proceeds = qty * price - fee
         gross = (price - self.average_entry) * qty
-        entry_fee = next(x["fee"] for x in self.ledger if x["side"] == "buy")
-        net = gross - entry_fee - fee
+        net = gross - self._active_entry_fee - fee
         self.cash += proceeds
         self.quantity -= qty
         self.realized_pnl += net
         self.fees_paid += fee
         if self.quantity == 0:
             self.average_entry = 0.0
+            self._active_entry_fee = 0.0
         trade = {"side": "sell", "quantity": qty, "fill_price": price,
                  "fee": fee, "gross_pnl": gross, "net_pnl": net,
                  "timestamp": timestamp}
