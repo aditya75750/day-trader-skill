@@ -1,77 +1,49 @@
-# Trading Analysis System — Project Roadmap
+# Trading Analysis System - Project Roadmap and Status
 
 ## Goal
 
-Extend the existing Day Trader Skill project into a research and analysis toolkit for:
-- Cryptocurrency markets
-- Indian equities listed on NSE and BSE
+Build a research and analysis toolkit for cryptocurrency and Indian equities (NSE/BSE), supporting scalping, intraday, and swing-trading research without enabling live-money order execution.
 
-This roadmap is planning documentation only. It does not enable live trading, place orders, or change the existing trading skills.
+## Current implementation status
 
-## Current project assessment
+### Implemented on `feature/analysis-risk-engine`
 
-The repository is based on a US-market-oriented workflow. The current README and skill descriptions reference US-market data and concepts such as Yahoo Finance, Nasdaq listings, SEC filings, US market sessions, and Alpaca paper-trading integration.
+- Read-only public Binance Spot OHLCV candle retrieval.
+- EMA, RSI, MACD, ATR, and session VWAP helper calculations.
+- Candle validation, stale-data warnings, and descriptive indicator snapshots.
+- Hypothetical entry/stop-loss/target and position-sizing calculations.
+- Risk-fraction guardrails and optional notional caps.
+- Baseline historical backtesting with next-candle-open fills, fees, slippage, and performance metrics.
+- In-memory paper broker for simulated long-only trades and fee-aware P&L.
+- Unit tests and a GitHub Actions test workflow.
 
-These assumptions should not be reused unchanged for crypto or Indian markets. Each skill should be audited individually before adaptation.
+These components are a development prototype. Passing unit tests alone does not establish strategy profitability, data-feed correctness for every market, or production readiness.
 
-## Proposed phases
+## Not yet implemented
 
-### Phase 1 — Repository audit and architecture
-- Inventory all 11 existing skills, their inputs, outputs, dependencies, and market assumptions.
-- Identify shared utilities versus US-specific logic.
-- Preserve the original skills and add market-specific modules rather than making destructive replacements.
-- Document setup instructions and supported data sources.
+1. **NSE/BSE market data:** choose and integrate a licensed provider after verifying exchange coverage, permissions, costs, delay status, history, and API limits.
+2. **Broader backtesting:** add shorting, lot/tick sizes, corporate actions, spreads, realistic fills, funding/taxes where applicable, and portfolio-level risk.
+3. **Persistent paper trading:** add durable trade storage, replay, audit trail, and reconciliation of simulated fills.
+4. **Dashboard:** build a responsive interface for watchlists, charts, analysis, alerts, and paper-trading reports.
+5. **Independent validation:** test data quality, edge cases, strategy assumptions, and paper-trading performance over a meaningful period.
 
-### Phase 2 — Cryptocurrency research support
-- Add exchange-agnostic market-data interfaces, starting with public/read-only endpoints.
-- Support OHLCV candles, order-book snapshots where available, trading pairs, and exchange metadata.
-- Add configurable timeframes and indicators such as moving averages, RSI, MACD, ATR, and volume analysis.
-- Account for 24/7 markets, exchange-specific symbols, fees, slippage, and liquidity.
-- Do not store exchange secrets or request trading permissions for the initial version.
+## Market-specific requirements
 
-### Phase 3 — India equity research support
-- Add NSE/BSE symbol and instrument mapping.
-- Model Indian market sessions, holidays, corporate actions, and exchange-specific data limitations.
-- Select a compliant market-data provider before implementation; do not assume unrestricted exchange data access.
-- Add India-specific watchlists, sector grouping, and market news sources.
-- Keep NSE and BSE instruments distinct where their identifiers or liquidity differ.
+- Crypto trades 24/7 and varies by exchange, pair, fees, liquidity, and market rules.
+- NSE/BSE require India-specific instrument identifiers, trading sessions, holidays, corporate actions, and provider licensing checks.
+- Do not assume a crypto symbol, timestamp, or session convention applies to Indian equities.
+- Treat real-time, delayed, and end-of-day data distinctly.
 
-### Phase 4 — Analysis and risk engine
-- Standardize analysis output: instrument, timeframe, trend, supporting evidence, invalidation level, risk/reward, and data timestamp.
-- Add position-sizing examples and configurable risk limits.
-- Clearly label signals as research observations, not guaranteed predictions.
-- Include data-quality checks and stale-data warnings.
+## Safety and privacy rules
 
-### Phase 5 — Backtesting and paper trading
-- Build historical-data validation and repeatable backtests.
-- Include fees, slippage, spreads, liquidity constraints, and survivorship/look-ahead-bias checks.
-- Paper trade before considering any live execution.
-- Compare results against simple baselines and report drawdown, win rate, expectancy, and risk-adjusted performance.
+1. Keep market data read-only during development.
+2. Do not add broker credentials or account permissions to the current prototype.
+3. Never commit secrets, API keys, tokens, passwords, or personal credentials.
+4. Keep live order execution disabled.
+5. Label analysis as descriptive research, not a prediction or instruction.
+6. Require a separate design review, independent testing, security review, and explicit approval before any future execution feature.
+7. Backtest and paper-trade before considering any future live use; past performance does not guarantee future results.
 
-### Phase 6 — Mobile-friendly dashboard
-- Create watchlists for crypto and NSE/BSE instruments.
-- Show charts, indicators, analysis summaries, alerts, and paper-trading results.
-- Display data source and last-updated time.
-- Make the interface responsive for Android browsers.
+## Scope statement
 
-## Safety and implementation rules
-
-1. Start with read-only market data and analysis.
-2. Never enable live order placement by default.
-3. Never commit API keys, exchange secrets, tokens, or personal credentials.
-4. Use environment variables or a secure secret manager for any future credentials.
-5. Require explicit review and separate approval before adding any execution capability.
-6. Test strategies with historical data and paper trading; past performance does not guarantee future results.
-7. Check each provider's terms, rate limits, and data licensing before integration.
-
-## Immediate next tasks
-
-1. Complete a file-by-file audit of the 11 skills.
-2. Produce a dependency and data-source map.
-3. Recommend data providers separately for crypto and India equities.
-4. Implement one read-only crypto market-data prototype.
-5. Add automated tests before adapting the remaining skills.
-
-## Scope note
-
-This file is a roadmap, not a claim that the repository already supports crypto, NSE, BSE, or production-grade trading. Those capabilities must be implemented and verified in later phases.
+This repository currently contains a research prototype, not a complete or production-validated Crypto + NSE/BSE trading platform. NSE/BSE live data, a user-facing dashboard, persistent paper-trading storage, and production validation remain future work.
