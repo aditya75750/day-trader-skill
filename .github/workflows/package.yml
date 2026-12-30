@@ -4,11 +4,12 @@ on:
   push:
     branches:
       - feature/analysis-risk-engine
+      - feature/india-data-dashboard
   workflow_dispatch:
 
 permissions:
   contents: read
-  actions: read
+  actions: write
 
 jobs:
   package:
@@ -17,11 +18,19 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Create source ZIP
+      - name: Create clean source ZIP from tracked files
         run: |
-          zip -r day-trader-skill-final.zip . \
-            -x ".git/*" "*/.git/*" ".venv/*" "*/.venv/*" \
-               "__pycache__/*" "*/__pycache__/*" ".env" ".env.*"
+          git archive --format=zip --output=day-trader-skill-final.zip HEAD
+          unzip -Z1 day-trader-skill-final.zip | tee zip-file-list.txt
+          if grep -Ei '(^|/)(\.env($|\.)|secrets\.toml$)|\.(exe|dll|bat|cmd|ps1|scr|com)$|(^|/)\.git/' zip-file-list.txt; then
+            echo "Unexpected sensitive or executable file found in ZIP."
+            exit 1
+          fi
+          if grep -Ei '(^|/)(__pycache__|\.pytest_cache|\.venv|venv)/|\.py[cod]$|(^|/)\.DS_Store$|(^|/)Thumbs\.db$' zip-file-list.txt; then
+            echo "Unnecessary cache or environment file found in ZIP."
+            exit 1
+          fi
+          sha256sum day-trader-skill-final.zip
 
       - name: Upload ZIP artifact
         uses: actions/upload-artifact@v4
