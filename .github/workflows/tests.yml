@@ -5,7 +5,7 @@ on:
     branches: [main]
   push:
     branches:
-      - feature/multi-market-readonly-data
+      - feature/analysis-risk-engine
   workflow_dispatch:
 
 permissions:
@@ -22,6 +22,5 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
