@@ -37,13 +37,13 @@ class PaperBrokerTests(unittest.TestCase):
         self.assertAlmostEqual(snapshot["unrealized_gross_pnl"], 10)
         self.assertEqual(snapshot["mode"], "paper_only_no_live_connection")
 
-    def test_second_round_trip_uses_current_entry_fee(self):
+    def test_second_round_trip_charges_current_entry_and_exit_fees(self):
         broker = PaperBroker(1000, fee_rate=0.01)
         broker.buy(1, 100)
         broker.sell(1, 110)
         broker.buy(1, 200)
         result = broker.sell(1, 210)
-        self.assertAlmostEqual(result["net_pnl"], 7.9)
+        self.assertAlmostEqual(result["net_pnl"], 5.9)
 
 
 if __name__ == "__main__":
