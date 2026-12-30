@@ -1,0 +1,3 @@
+import crypto from 'node:crypto';
+export function authorized(req){const header=req.headers.get('authorization')||'';const token=header.startsWith('Bearer ')?header.slice(7):'';const parts=token.split('.');if(parts.length!==2||!process.env.APP_PASSWORD)return false;const secret=process.env.SESSION_SECRET||process.env.APP_PASSWORD;const expected=crypto.createHmac('sha256',secret).update(parts[0]).digest('hex');const a=Buffer.from(parts[1]),b=Buffer.from(expected);return a.length===b.length&&crypto.timingSafeEqual(a,b)}
+export const json=(status,body)=>new Response(JSON.stringify(body),{status,headers:{'content-type':'application/json','cache-control':'no-store'}});
