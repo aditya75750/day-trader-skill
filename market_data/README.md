@@ -1,67 +1,63 @@
-# Multi-market read-only market data (Phase 1)
+# Multi-market trading analysis prototype
 
-This branch adds a deliberately small, read-only market-data foundation for the project.
+This branch adds a research-only foundation for crypto and future NSE/BSE analysis. It is not a production trading platform and does not connect to a broker or place orders.
 
-## Scope
-- Crypto: public Binance Spot klines endpoint (no API key and no order permissions).
-- India equities: provider interface and integration checklist only. No unofficial NSE/BSE scraping or unsupported live feed is claimed.
-- Trading styles: common candle data can support scalping, intraday, and swing research; strategy rules are not included yet.
+## Implemented
 
-## Safety
-- This code only sends HTTP GET requests to retrieve public candle data.
-- It cannot place orders, transfer funds, or access account balances.
-- It is a prototype, not investment advice or a production trading system.
-- Exchange availability, terms, local rules, rate limits, and data licensing must be checked before use.
-- Do not add API keys or secrets to this repository.
+- **Crypto market data:** read-only public Binance Spot OHLCV klines. No API key or account permission is needed.
+- **Indicators:** EMA, RSI, MACD, ATR, and session VWAP helper calculations.
+- **Analysis:** normalized candle validation, stale-data warnings, trend observations, and timestamped indicator snapshots.
+- **Trade planning:** hypothetical long/short entry, stop-loss, reward/risk targets, and position-size calculations from explicit inputs.
+- **Risk controls:** configurable risk fraction and optional notional caps. Outputs are theoretical and exclude some real-world costs and exchange constraints.
+- **Backtesting:** deterministic long/flat baseline with next-candle-open execution after a completed signal, fees, slippage, trade ledger, return, win rate, profit factor, and drawdown reporting.
+- **Paper trading:** in-memory simulated long-only broker with fee accounting and a trade ledger. State is not persisted after the process exits.
+- **Tests:** standard-library unittest suite, also configured in GitHub Actions.
 
-## Crypto quick start
+## Quick start
 
 Requires Python 3.10+.
 
+Run all tests:
+
 ```bash
 python -m unittest discover -s tests -v
-python -m market_data.crypto_binance --symbol BTCUSDT --interval 1h --limit 5
 ```
 
-The module uses only the Python standard library. Supported intervals and limits are validated before a request. Binance may be unavailable in some regions or at some times; if so, choose another compliant provider behind the same interface rather than bypassing restrictions.
+Get a read-only BTC/USDT technical snapshot:
 
-## India equities adapter
-
-See `INDIA_EQUITIES_PROVIDER.md`. A compliant data vendor or broker feed must be selected before implementing live NSE/BSE data. The adapter contract should normalize timestamps to Asia/Kolkata, preserve exchange and instrument identifiers, and clearly expose delayed/real-time status.
-
-## Planned next steps
-1. Add a second crypto provider behind the same interface.
-2. Select a licensed Indian equities data source.
-3. Add indicator calculations with deterministic unit tests.
-4. Add backtesting with fees, slippage, and bias controls.
-5. Add paper trading only after data validation.
-
-
-## Backtesting (research only)
-
-The first backtest engine is deliberately long-only and uses fixed quantity.
-A signal is assumed to be known only after its candle closes; entries and
-exits are therefore filled at the next candle's open. Fees and slippage are
-applied on both sides, and any remaining position is liquidated at the final
-candle close. Insufficient cash is rejected rather than silently borrowing.
-
-Example from Python:
-
-```python
-from market_data.backtest import run_backtest
-
-result = run_backtest(
-    candles,
-    signals,  # 0 = flat, 1 = long; one value per candle
-    initial_cash=10_000,
-    quantity=1,
-    fee_rate=0.001,
-    slippage_rate=0.0005,
-)
-print(result["net_pnl"], result["max_drawdown"], result["trade_count"])
+```bash
+python -m market_data.analyze --symbol BTCUSDT --interval 1h --limit 200
 ```
 
-This is a baseline simulator, not a validated strategy. It does not yet model
-shorting, leverage, spreads, partial fills, market impact, funding, exchange
-lot sizes, or portfolio-level exposure. Do not interpret a backtest result as
-a forecast or use it to place live trades.
+You can change the interval, for example `5m`, `15m`, `1h`, `4h`, or `1d`, subject to provider support.
+
+## Core Python interfaces
+
+- `market_data.analysis.build_analysis(...)`: validate candles and create a descriptive indicator snapshot.
+- `market_data.risk_plan.build_trade_plan(...)`: calculate hypothetical entry/stop/targets and position sizing from explicit inputs.
+- `market_data.trade_plan.build_trade_plan(...)`: calculate an ATR-based hypothetical plan.
+- `market_data.backtest.run_backtest(candles, signals, ...)`: run a long/flat historical simulation. Signals are 0 (flat) or 1 (long), one per candle.
+- `market_data.paper_trading.PaperBroker(...)`: simulate a paper buy/sell using caller-supplied fill prices.
+
+See the module docstrings and unit tests for parameter details and examples.
+
+## Not implemented / not validated
+
+- No live order execution, broker connection, exchange account access, or fund transfer.
+- No licensed NSE/BSE data adapter yet. See `INDIA_EQUITIES_PROVIDER.md` before selecting a compliant vendor.
+- No browser/mobile dashboard, persistent paper-trading database, alerting service, or multi-user authentication.
+- Backtesting is a baseline long-only, fixed-quantity simulator; it does not model shorting, leverage, partial fills, market impact, funding, taxes, exchange lot/tick sizes, or portfolio-level exposure.
+- Paper trading is in-memory, long-only, and uses simulated prices supplied by the caller.
+- Strategy profitability, data correctness across all instruments, and production reliability have not been established.
+
+## Privacy and safety
+
+- The included market-data client uses public read-only endpoints.
+- Do not put API keys, passwords, access tokens, broker credentials, or personal information in source code, commits, logs, or screenshots.
+- A private GitHub repository is not a secrets vault. If a secret is ever committed, revoke/rotate it; deleting the visible file alone is insufficient.
+- Do not use research outputs as financial instructions. Historical performance does not guarantee future results.
+- Live trading must remain disabled unless a separate, reviewed implementation is explicitly approved after independent testing and compliance checks.
+
+## India equities
+
+No live NSE/BSE feed is claimed in this version. Select a licensed provider and verify exchange coverage, data rights, delay status, historical depth, rate limits, and corporate-action handling before implementing an adapter. Details are in `INDIA_EQUITIES_PROVIDER.md`.
