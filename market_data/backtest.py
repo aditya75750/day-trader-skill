@@ -65,7 +65,10 @@ def run_backtest(
         if desired == 1 and not position:
             entry_fill = open_price * (1 + slip)
             entry_fee = entry_fill * qty * fee
-            cash -= entry_fill * qty + entry_fee
+            required_cash = entry_fill * qty + entry_fee
+            if required_cash > cash:
+                raise ValueError("insufficient cash for the requested fixed quantity")
+            cash -= required_cash
             entry_time = candle["open_time"]
             position = True
         elif desired == 0 and position:
@@ -105,7 +108,7 @@ def run_backtest(
         net = gross - entry_fee - exit_fee
         trades.append({
             "entry_time": entry_time,
-            "exit_time": last["open_time"],
+            "exit_time": last.get("close_time") or last["open_time"],
             "entry_price": entry_fill,
             "exit_price": exit_fill,
             "quantity": qty,
@@ -114,6 +117,9 @@ def run_backtest(
             "net_pnl": net,
         })
         equity_curve[-1] = cash
+        peak = max(peak, cash)
+        if peak > 0:
+            max_drawdown = max(max_drawdown, (peak - cash) / peak)
 
     wins = sum(1 for trade in trades if trade["net_pnl"] > 0)
     gross_profit = sum(trade["net_pnl"] for trade in trades if trade["net_pnl"] > 0)
