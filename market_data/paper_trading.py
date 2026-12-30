@@ -56,16 +56,13 @@ class PaperBroker:
     def sell(self, quantity: float, fill_price: float, timestamp: str = "") -> dict[str, Any]:
         qty = _positive(quantity, "quantity")
         price = _positive(fill_price, "fill_price")
-        if self.quantity <= 0 or qty > self.quantity:
-            raise ValueError("sell quantity exceeds the open paper position")
+        if self.quantity <= 0 or qty != self.quantity:
+            raise ValueError("this first version only supports closing the full paper position")
         fee = qty * price * self.fee_rate
         proceeds = qty * price - fee
         gross = (price - self.average_entry) * qty
-        entry_fee_share = (self.fees_paid - sum(x["fee"] for x in self.ledger if x["side"] == "sell"))
-        # Entry fee is allocated proportionally for a partial close.
-        total_entry_fee = next(x["fee"] for x in self.ledger if x["side"] == "buy")
-        allocated_entry_fee = total_entry_fee * (qty / self.quantity)
-        net = gross - allocated_entry_fee - fee
+        entry_fee = next(x["fee"] for x in self.ledger if x["side"] == "buy")
+        net = gross - entry_fee - fee
         self.cash += proceeds
         self.quantity -= qty
         self.realized_pnl += net
