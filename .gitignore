@@ -1,4 +1,6 @@
 ﻿# Secrets and environment files
+.streamlit/secrets.toml
+.streamlit/secrets.*
 .env
 .env.*
 !.env.example
