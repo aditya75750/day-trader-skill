@@ -8,6 +8,7 @@ on:
       - feature/analysis-risk-engine
       - feature/india-data-dashboard
       - feature/online-trading-terminal
+      - feature/netlify-astratrade
   workflow_dispatch:
 
 permissions:
@@ -31,3 +32,8 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Syntax-check dashboard
         run: python -m py_compile dashboard.py
+
+      - name: Check Netlify function syntax
+        run: node --check netlify/functions/session.mjs && node --check netlify/functions/crypto.mjs && node --check netlify/functions/india.mjs
+      - name: Run Netlify function tests
+        run: node --test tests/netlify-functions.test.mjs
