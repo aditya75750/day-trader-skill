@@ -35,3 +35,33 @@ See `INDIA_EQUITIES_PROVIDER.md`. A compliant data vendor or broker feed must be
 3. Add indicator calculations with deterministic unit tests.
 4. Add backtesting with fees, slippage, and bias controls.
 5. Add paper trading only after data validation.
+
+
+## Backtesting (research only)
+
+The first backtest engine is deliberately long-only and uses fixed quantity.
+A signal is assumed to be known only after its candle closes; entries and
+exits are therefore filled at the next candle's open. Fees and slippage are
+applied on both sides, and any remaining position is liquidated at the final
+candle close. Insufficient cash is rejected rather than silently borrowing.
+
+Example from Python:
+
+```python
+from market_data.backtest import run_backtest
+
+result = run_backtest(
+    candles,
+    signals,  # 0 = flat, 1 = long; one value per candle
+    initial_cash=10_000,
+    quantity=1,
+    fee_rate=0.001,
+    slippage_rate=0.0005,
+)
+print(result["net_pnl"], result["max_drawdown"], result["trade_count"])
+```
+
+This is a baseline simulator, not a validated strategy. It does not yet model
+shorting, leverage, spreads, partial fills, market impact, funding, exchange
+lot sizes, or portfolio-level exposure. Do not interpret a backtest result as
+a forecast or use it to place live trades.
