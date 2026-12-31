@@ -1,6 +1,6 @@
 # AstraTrade — Netlify deployment
 
-AstraTrade is a static, responsive multi-market research terminal with Netlify Functions for server-side market-data requests. Live broker order execution is not implemented.
+AstraTrade is a static, responsive crypto research terminal with Netlify Functions for server-side market-data requests. Live broker order execution is not implemented.
 
 ## Deploy to Netlify
 
@@ -10,13 +10,11 @@ AstraTrade is a static, responsive multi-market research terminal with Netlify F
 4. Add these Netlify environment variables:
    - APP_PASSWORD: long, unique site password.
    - SESSION_SECRET: separate random secret (recommended).
-   - UPSTOX_ACCESS_TOKEN: optional; needed only for India market data.
 5. Deploy and open the HTTPS URL. Sign in with APP_PASSWORD.
 
 ## Data and analysis
 
 - Crypto: public Binance Spot klines via server-side read-only GET. No Binance API key.
-- NSE/BSE: Upstox V3 historical candles via server-side read-only GET. Requires valid access token and instrument key such as NSE_EQ|INE848E01016.
 - User-triggered data requests; no streaming feed. Token expiry, entitlements, instrument mapping, rate limits and holidays can affect results.
 - Indicators: EMA 20/50, Wilder RSI 14, ATR 14 and MACD 12/26/9.
 - ATR-based hypothetical stop/target and position sizing.
