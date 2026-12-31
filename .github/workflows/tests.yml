@@ -9,6 +9,7 @@ on:
       - feature/india-data-dashboard
       - feature/online-trading-terminal
       - feature/netlify-astratrade
+      - feature/astratrade-advanced
   workflow_dispatch:
 
 permissions:
@@ -33,7 +34,7 @@ jobs:
       - name: Syntax-check dashboard
         run: python -m py_compile dashboard.py
 
-      - name: Check Netlify function syntax
-        run: node --check netlify/functions/session.mjs && node --check netlify/functions/crypto.mjs && node --check netlify/functions/india.mjs
+      - name: Check Vercel API syntax
+        run: node --check api/crypto.js && node --check api/market.js
       - name: Run Netlify function tests
         run: node --test tests/netlify-functions.test.mjs
